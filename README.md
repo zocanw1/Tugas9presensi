@@ -398,10 +398,8 @@ Proyek ini dibuat untuk keperluan tugas/pembelajaran.
 
 ## Physical Data Model (PDM)
 
-Diagram PDM lengkap (tabel, kolom, tipe data, primary key, foreign key, dan relasi) tersedia di
-[`docs/PDM.md`](docs/PDM.md).
-
-Ringkasan relasi utama:
+PDM menampilkan seluruh tabel database beserta kolom, tipe data, primary key, foreign key, dan relasi antar tabel.
+DBMS: **MySQL 8.4** (`utf8mb4` / `utf8mb4_unicode_ci`).
 
 ```mermaid
 erDiagram
@@ -411,4 +409,162 @@ erDiagram
     siswa ||--o{ presensi : "melakukan"
     gerbang ||--o{ presensi : "mencatat"
     siswa ||--o{ kartu_pendaftaran : "mendaftarkan"
+
+    users {
+        bigint id PK
+        varchar name
+        varchar email UK
+        timestamp email_verified_at
+        varchar password
+        varchar role
+        varchar phone
+        tinyint is_active
+        varchar remember_token
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kelas {
+        bigint id PK
+        varchar nama_kelas UK
+        bigint wali_kelas_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    gerbang {
+        bigint id PK
+        varchar nama
+        varchar kode UK
+        varchar lokasi
+        tinyint is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    siswa {
+        bigint id PK
+        bigint user_id FK
+        varchar nis UK
+        varchar nama
+        bigint kelas_id FK
+        varchar rfid_uid UK
+        varchar photo
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    presensi {
+        bigint id PK
+        bigint siswa_id FK
+        bigint gerbang_id FK
+        date tanggal
+        datetime waktu
+        varchar jenis
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    kartu_pendaftaran {
+        bigint id PK
+        bigint siswa_id FK
+        varchar status
+        varchar uid
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    pengaturan {
+        bigint id PK
+        varchar key UK
+        varchar value
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    password_reset_tokens {
+        varchar email PK
+        varchar token
+        timestamp created_at
+    }
+
+    sessions {
+        varchar id PK
+        bigint user_id
+        varchar ip_address
+        text user_agent
+        longtext payload
+        int last_activity
+    }
+
+    cache {
+        varchar key PK
+        mediumtext value
+        int expiration
+    }
+
+    cache_locks {
+        varchar key PK
+        varchar owner
+        int expiration
+    }
+
+    jobs {
+        bigint id PK
+        varchar queue
+        longtext payload
+        tinyint attempts
+        int reserved_at
+        int available_at
+        int created_at
+    }
+
+    job_batches {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        mediumtext options
+        int cancelled_at
+        int created_at
+        int finished_at
+    }
+
+    failed_jobs {
+        bigint id PK
+        varchar uuid UK
+        text connection
+        text queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
 ```
+
+### Relasi Antar Tabel
+
+| Relasi | Kardinalitas | Kunci |
+|---|---|---|
+| users → siswa | 1 : N | siswa.user_id → users.id |
+| users → kelas | 1 : N | kelas.wali_kelas_id → users.id |
+| kelas → siswa | 1 : N | siswa.kelas_id → kelas.id |
+| siswa → presensi | 1 : N | presensi.siswa_id → siswa.id |
+| gerbang → presensi | 1 : N | presensi.gerbang_id → gerbang.id |
+| siswa → kartu_pendaftaran | 1 : N | kartu_pendaftaran.siswa_id → siswa.id |
+
+### Aturan Penghapusan
+
+| Relasi | Aturan | Akibat |
+|---|---|---|
+| presensi.siswa_id | cascadeOnDelete | Hapus siswa → presensinya ikut terhapus |
+| presensi.gerbang_id | cascadeOnDelete | Hapus gerbang → presensinya ikut terhapus |
+| kartu_pendaftaran.siswa_id | cascadeOnDelete | Hapus siswa → sesi pendaftaran terhapus |
+| siswa.user_id | nullOnDelete | Hapus user → siswa tetap ada, user_id null |
+| siswa.kelas_id | nullOnDelete | Hapus kelas → siswa tetap ada, kelas_id null |
+| kelas.wali_kelas_id | nullOnDelete | Hapus wali → kelas tetap ada, wali null |
+
+Detail kolom per tabel tersedia di [`docs/PDM.md`](docs/PDM.md).
