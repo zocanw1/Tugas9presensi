@@ -25,6 +25,7 @@ melalui sakelar mode di dashboard admin.
 15. [Endpoint API](#endpoint-api)
 16. [Troubleshooting](#troubleshooting)
 17. [Catatan Keamanan](#catatan-keamanan)
+18. [Physical Data Model (PDM)](#physical-data-model-pdm)
 
 ---
 
@@ -392,3 +393,22 @@ Pastikan Apache Laragon nyala dan proyek sudah tertaut di `C:\laragon\www\polosa
 ## Lisensi
 
 Proyek ini dibuat untuk keperluan tugas/pembelajaran.
+
+---
+
+## Physical Data Model (PDM)
+
+Diagram PDM lengkap (tabel, kolom, tipe data, primary key, foreign key, dan relasi) tersedia di
+[`docs/PDM.md`](docs/PDM.md).
+
+Ringkasan relasi utama:
+
+```mermaid
+erDiagram
+    users ||--o{ siswa : "memiliki"
+    users ||--o{ kelas : "menjadi wali"
+    kelas ||--o{ siswa : "menampung"
+    siswa ||--o{ presensi : "melakukan"
+    gerbang ||--o{ presensi : "mencatat"
+    siswa ||--o{ kartu_pendaftaran : "mendaftarkan"
+```
